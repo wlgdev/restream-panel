@@ -87,12 +87,26 @@ The panel is read-only: it never edits server configuration.
    ```
 
 5. Build:
+
    ```sh
-   bun run build:frontend
    bun run build:prod
    ```
-   Platform-specific scripts are also available: `build:windows` and `build:linux`.
-   Run tests with `bun test`.
+
+   Native builds use Bun AOT compilation with `--trim`; platform-specific scripts
+   `build:windows` and `build:linux` are also available (cross-compilation falls
+   back to `--no-aot --trim`, because Bun AOT only builds for the host platform).
+   Frontend assets are embedded into the binary.
+
+   Run the compiled binary with mock data via `MOCK=1` (PowerShell:
+   `$env:MOCK="1"; .\dist\restream-panel.exe`).
+
+6. Run tests and checks:
+   ```sh
+   bun test
+   bun fmt --check
+   bun check
+   bun lint
+   ```
 
 <p align="right">(<a href="#top">back to top</a>)</p>
 
@@ -110,8 +124,9 @@ Currently, there is no automated CI/CD pipeline for deployment.
 
 To deploy on a production server:
 
-1. Compile the Linux binary: `bun run build:linux`.
-2. Copy the resulting binary to your restream server (static assets are embedded).
+1. Compile the Linux binary: `bun run build:linux` (run it on Linux to get an AOT build).
+2. Copy the resulting binary to your restream server (static assets are embedded,
+   so no `public/` directory is needed).
 3. Run the binary manually or as a background service (e.g., via systemd).
 
 <p align="right">(<a href="#top">back to top</a>)</p>

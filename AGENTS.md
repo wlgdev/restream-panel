@@ -26,9 +26,14 @@ mediamtx (RTMP/SRT), mediamtx раздаёт/форвардит наружу. П
 - `src/api/` — `Bun.serve({ routes })`, SSE `GET /api/monitor/stream` (первый кадр —
   полный снапшот, дальше каждые ~5с только дельты: свежие точки bandwidth +
   свежие события; клиент мержит в `Monitor` через `web/lib/monitor-merge.ts`),
-  `GET /api/system/status` (auth-проба для Login).
+  `GET /api/system/status` (auth-проба для Login). В скомпилированном бинарнике
+  статика берётся из `src/embedded.ts`; режим source/standalone определяется через
+  `Bun.file(Bun.main).exists()` (не по расширению `Bun.main` — в бинарнике это
+  виртуальный `.ts`-путь).
 - `src/web/` — страницы `Monitor` (корень `/`) и `Login`.
 - `src/core/` — общие типы (`Track`, `BandwidthPoint`, `StreamEvent`).
+- `scripts/build.ts` — сборка фронтенда, генерация `src/embedded.ts` и компиляция
+  бинарника (`--aot --trim` для нативной платформы, `--no-aot --trim` для кросс-сборки).
 
 ## Правила
 
@@ -37,9 +42,15 @@ mediamtx (RTMP/SRT), mediamtx раздаёт/форвардит наружу. П
   Менять только с обновлением тестов.
 - Файлы — kebab-case, код — camelCase. Абстракции тонкие и по необходимости (ponytail).
 - Моки только через `bun run dev:mock` (`MOCK=1`); боевой запуск всегда идёт
-  в реальный mediamtx, на Windows тоже стартует без ошибок.
+  в реальный mediamtx, на Windows тоже стартует без ошибок. В скомпилированном
+  бинарнике моки включаются через `MOCK=1` или `--define process.env.MOCK='"1"'`.
+- `public/main.js` и `src/embedded.ts` — генерируемые файлы (игнорируются fmt/lint);
+  `src/embedded.ts` пересоздаётся сборкой. Бинарник должен работать без папки
+  `public/` рядом с ним.
+- Проверки перед коммитом: `bun fmt --check`, `bun check`, `bun lint`, `bun test`,
+  для AOT-предупреждений — `bun check --aot --explain src/main.ts`.
 
 ## Стэк
 
-Bun (serve/routes/SSE из коробки, в проде — компилированный бинарник), React.
-Без веб-фреймворков на бэке.
+Bun 1.5+ (serve/routes/SSE из коробки, в проде — компилированный AOT-бинарник
+с `--trim`), React. Без веб-фреймворков на бэке.
