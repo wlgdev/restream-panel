@@ -1,8 +1,9 @@
-import React, { useEffect, useRef, useState, useMemo } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import uPlot from "uplot";
-import type { ConnectionItem } from "../types";
+
 import type { BandwidthPoint } from "../../core/types";
 import { formatBitrate, targetColor, targetLabel } from "../lib/format";
+import type { ConnectionItem } from "../types";
 
 export type { BandwidthPoint };
 

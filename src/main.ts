@@ -1,10 +1,11 @@
+import { join } from "path";
+
+import { forwardGetTest, metrics1, metrics2, metrics3, pathGetTest } from "../mocks/srt";
+import { test_vk } from "../mocks/ss";
 import { createApiServer } from "./api";
 import { loadConfig } from "./config";
-import { test_vk } from "../mocks/ss";
-import { metrics1, metrics2, metrics3, pathGetTest, forwardGetTest } from "../mocks/srt";
-import { join } from "path";
-import { StreamEventLog } from "./monitor/event-log";
 import { StreamBandwidthLog } from "./monitor/bandwidth-log";
+import { StreamEventLog } from "./monitor/event-log";
 import { RtmpGrouping } from "./monitor/grouping/rtmp-grouping";
 import { SrtGrouping } from "./monitor/grouping/srt-grouping";
 import { MonitorManager } from "./monitor/monitor-manager";

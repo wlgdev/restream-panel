@@ -1,13 +1,7 @@
-import React, { useEffect, useState, useRef } from "react";
-import type {
-  MonitorSnapshot,
-  MonitorFrame,
-  ConnectionItem,
-  StreamEvent,
-} from "../types";
+import React, { useEffect, useRef, useState } from "react";
+
 import type { BandwidthPoint } from "../../core/types";
 import { StreamBandwidthChart } from "../components/StreamBandwidthChart";
-import { mergeBandwidthHistory, mergeEventLog } from "../lib/monitor-merge";
 import {
   eventDescription,
   eventTypeClass,
@@ -23,6 +17,8 @@ import {
   targetColor,
   targetLabel,
 } from "../lib/format";
+import { mergeBandwidthHistory, mergeEventLog } from "../lib/monitor-merge";
+import type { ConnectionItem, MonitorFrame, MonitorSnapshot, StreamEvent } from "../types";
 
 // Log filter groups (chips) and severity (entry accent bar) derive from the
 // same event type: groups answer "what object", severity answers "good/bad".
@@ -189,13 +185,11 @@ export function Monitor() {
   const orphanSrt = orphans.filter((item) => item.protocol === "SRT" || item.protocol === "SRTLA");
 
   const totalConnections =
-    streams.reduce((count, stream) => count + (stream.inbound ? 1 : 0) + stream.outbound.length, 0) +
-    orphans.length;
+    streams.reduce((count, stream) => count + (stream.inbound ? 1 : 0) + stream.outbound.length, 0) + orphans.length;
 
   const updatedAt = snapshot?.timestamp;
 
-  const staleForSec =
-    lastFrameAt !== null ? Math.max(0, Math.floor((nowTs - lastFrameAt) / 1000)) : null;
+  const staleForSec = lastFrameAt !== null ? Math.max(0, Math.floor((nowTs - lastFrameAt) / 1000)) : null;
   const isStale = sseHealth === "stale" || (staleForSec !== null && staleForSec > 10);
   const showEmpty = !loading && lastFrameAt !== null && streams.length === 0 && orphans.length === 0;
 
@@ -208,8 +202,7 @@ export function Monitor() {
     else if (group === "targets") targetCount += 1;
     else qualityCount += 1;
   }
-  const filteredLog =
-    logFilter === "all" ? eventLog : eventLog.filter((entry) => eventGroup(entry.type) === logFilter);
+  const filteredLog = logFilter === "all" ? eventLog : eventLog.filter((entry) => eventGroup(entry.type) === logFilter);
 
   const renderStreamTable = (items: ConnectionItem[], inbound: ConnectionItem | null) => (
     <div className="health-table-wrap">
@@ -352,9 +345,7 @@ export function Monitor() {
         </section>
 
         {connError && <div className="alert alert-warning">{connError}</div>}
-        {serverErrors.length > 0 && (
-          <div className="alert alert-error">{serverErrors.join(" | ")}</div>
-        )}
+        {serverErrors.length > 0 && <div className="alert alert-error">{serverErrors.join(" | ")}</div>}
 
         {loading && totalConnections === 0 && (
           <section className="card health-card">
@@ -373,52 +364,44 @@ export function Monitor() {
         )}
 
         {streams.map((stream) => {
-              const allItems: ConnectionItem[] = [];
-              if (stream.inbound) allItems.push(stream.inbound);
-              allItems.push(...stream.outbound);
+          const allItems: ConnectionItem[] = [];
+          if (stream.inbound) allItems.push(stream.inbound);
+          allItems.push(...stream.outbound);
 
-              const tracks = stream.tracks?.length ? stream.tracks : null;
-              const worstHealth =
-                allItems.length > 0 ? Math.min(...allItems.map((c) => c.health)) : 100;
-              const metaParts = [
-                stream.inbound?.peer_ip ?? "Unknown source",
-                `Uptime ${formatDuration(stream.startedAt)}`,
-                ...(tracks ? [tracks.map(formatTrack).join(" · ")] : []),
-                ...(stream.readers !== undefined
-                  ? [`${stream.readers} reader${stream.readers !== 1 ? "s" : ""}`]
-                  : []),
-                ...(stream.outbound.length > 0
-                  ? [`${stream.outbound.length} target${stream.outbound.length !== 1 ? "s" : ""}`]
-                  : []),
-              ];
+          const tracks = stream.tracks?.length ? stream.tracks : null;
+          const worstHealth = allItems.length > 0 ? Math.min(...allItems.map((c) => c.health)) : 100;
+          const metaParts = [
+            stream.inbound?.peer_ip ?? "Unknown source",
+            `Uptime ${formatDuration(stream.startedAt)}`,
+            ...(tracks ? [tracks.map(formatTrack).join(" · ")] : []),
+            ...(stream.readers !== undefined ? [`${stream.readers} reader${stream.readers !== 1 ? "s" : ""}`] : []),
+            ...(stream.outbound.length > 0
+              ? [`${stream.outbound.length} target${stream.outbound.length !== 1 ? "s" : ""}`]
+              : []),
+          ];
 
-              return (
-                <section key={`combined-${stream.id}`} className="card stream-block">
-                  <div className="stream-head stream-plaque">
-                    <span
-                      className="plaque-dot"
-                      style={{ backgroundColor: healthTone(worstHealth) }}
-                    />
-                    <div className="plaque-main">
-                      <h3 className="stream-title">{stream.id}</h3>
-                      <div className="stream-meta">{metaParts.join(" · ")}</div>
-                    </div>
-                    <div className="plaque-stats">
-                      <div className="plaque-bitrate">
-                        {formatBitrate(stream.inbound?.rx_bps ?? 0)}
-                      </div>
-                    </div>
-                  </div>
-                  <StreamBandwidthChart
-                    streamId={stream.id}
-                    history={bandwidthHistory[stream.id] || []}
-                    inbound={stream.inbound}
-                    outbound={stream.outbound}
-                  />
-                  {allItems.length > 0 && renderStreamTable(allItems, stream.inbound)}
-                </section>
-              );
-            })}
+          return (
+            <section key={`combined-${stream.id}`} className="card stream-block">
+              <div className="stream-head stream-plaque">
+                <span className="plaque-dot" style={{ backgroundColor: healthTone(worstHealth) }} />
+                <div className="plaque-main">
+                  <h3 className="stream-title">{stream.id}</h3>
+                  <div className="stream-meta">{metaParts.join(" · ")}</div>
+                </div>
+                <div className="plaque-stats">
+                  <div className="plaque-bitrate">{formatBitrate(stream.inbound?.rx_bps ?? 0)}</div>
+                </div>
+              </div>
+              <StreamBandwidthChart
+                streamId={stream.id}
+                history={bandwidthHistory[stream.id] || []}
+                inbound={stream.inbound}
+                outbound={stream.outbound}
+              />
+              {allItems.length > 0 && renderStreamTable(allItems, stream.inbound)}
+            </section>
+          );
+        })}
 
         {(orphanRtmp.length > 0 || orphanSrt.length > 0) && (
           <section className="card health-card">

@@ -1,14 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
-import {
-  srt1,
-  srt2,
-  srt3,
-  srtNull,
-  metrics1,
-  metricsNull,
-  pathGetTest,
-  forwardGetTest,
-} from "../../../mocks/srt";
+
+import { forwardGetTest, metrics1, metricsNull, pathGetTest, srt1, srt2, srt3, srtNull } from "../../../mocks/srt";
 
 // Per-path/per-forward fixtures for payloads with active forwards: without an injected
 // fetcher the collector would attempt the real localhost control API.

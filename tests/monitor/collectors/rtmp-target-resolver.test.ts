@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+
 import { RtmpTargetResolver } from "../../../src/monitor/collectors/rtmp-target-resolver";
 
 describe("RtmpTargetResolver", () => {

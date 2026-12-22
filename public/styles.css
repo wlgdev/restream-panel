@@ -227,7 +227,9 @@ h1 {
   font-weight: 600;
   font-size: 0.875rem;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
 }
 
 .btn:active {
@@ -661,7 +663,10 @@ h1 {
 }
 
 /* uPlot Base & Bandwidth Chart */
-.uplot, .uplot *, .uplot *::before, .uplot *::after {
+.uplot,
+.uplot *,
+.uplot *::before,
+.uplot *::after {
   box-sizing: border-box;
 }
 
@@ -678,7 +683,8 @@ h1 {
   user-select: none;
 }
 
-.u-over, .u-under {
+.u-over,
+.u-under {
   position: absolute;
 }
 
@@ -705,7 +711,8 @@ h1 {
   pointer-events: none;
 }
 
-.u-cursor-x, .u-cursor-y {
+.u-cursor-x,
+.u-cursor-y {
   position: absolute;
   left: 0;
   top: 0;
@@ -713,12 +720,14 @@ h1 {
   will-change: transform;
 }
 
-.u-hz .u-cursor-x, .u-vt .u-cursor-y {
+.u-hz .u-cursor-x,
+.u-vt .u-cursor-y {
   height: 100%;
   border-right: 1px dashed rgba(255, 255, 255, 0.2);
 }
 
-.u-hz .u-cursor-y, .u-vt .u-cursor-x {
+.u-hz .u-cursor-y,
+.u-vt .u-cursor-x {
   width: 100%;
   border-bottom: 1px dashed rgba(255, 255, 255, 0.15);
 }
@@ -734,7 +743,11 @@ h1 {
   background-clip: padding-box !important;
 }
 
-.u-axis.u-off, .u-select.u-off, .u-cursor-x.u-off, .u-cursor-y.u-off, .u-cursor-pt.u-off {
+.u-axis.u-off,
+.u-select.u-off,
+.u-cursor-x.u-off,
+.u-cursor-y.u-off,
+.u-cursor-pt.u-off {
   display: none;
 }
 
@@ -947,4 +960,3 @@ h1 {
     align-items: flex-start;
   }
 }
-

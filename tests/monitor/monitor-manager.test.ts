@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+
+import { forwardGetTest, metrics1, pathGetTest, srtNull } from "../../mocks/srt";
 import { test_vk } from "../../mocks/ss";
-import { metrics1, srtNull, pathGetTest, forwardGetTest } from "../../mocks/srt";
 
 // The ss fixture dials 185.226.53.77:1935 (VK); the verbatim snapshot forward peer is
 // 45.136.22.81 — remapped here so the forward map correlates with the ss side.

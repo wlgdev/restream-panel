@@ -1,4 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+
+import { forwardGetTest, metrics1 } from "../../../mocks/srt";
 import {
   allMockSsOutputs,
   input,
@@ -12,7 +14,6 @@ import {
   vk_youtube2,
   vk_youtube3,
 } from "../../../mocks/ss";
-import { metrics1, forwardGetTest } from "../../../mocks/srt";
 import { RtmpGrouping } from "../../../src/monitor/grouping/rtmp-grouping";
 import { SrtGrouping } from "../../../src/monitor/grouping/srt-grouping";
 
@@ -104,7 +105,8 @@ describe("RtmpGrouping.parse", () => {
 
   test("should treat port 1936 as inbound the same way as 1935", () => {
     const monitor = new RtmpGrouping();
-    const metrics = monitor.parse(`State             Recv-Q              Send-Q                          Local Address:Port                              Peer Address:Port              Process
+    const metrics =
+      monitor.parse(`State             Recv-Q              Send-Q                          Local Address:Port                              Peer Address:Port              Process
 ESTAB             0                   0                                194.5.78.216:1936                            109.63.168.164:4400               users:(("nginx",pid=455527,fd=4))
          sack cubic wscale:8,7 rto:205 rtt:4.266/0.429 ato:40 mss:1460 pmtu:1500 rcvmss:1460 advmss:1460 cwnd:10 bytes_sent:3482 bytes_acked:3482 bytes_received:11287860 segs_out:3566 segs_in:5036 data_segs_out:8 data_segs_in:5026 send 27379278bps lastsnd:11503 lastrcv:2 lastack:2 pacing_rate 54748928bps delivery_rate 2966720bps delivered:9 app_limited busy:26ms rcv_rtt:4.801 rcv_space:187009 rcv_ssthresh:1359123 minrtt:3.937 rcv_ooopack:12 snd_wnd:65024
 `);
@@ -120,7 +122,8 @@ ESTAB             0                   0                                194.5.78.
 
   test("should drop loopback<->loopback sockets mediamtx opens to itself (IPv4-mapped IPv6)", () => {
     const monitor = new RtmpGrouping();
-    const metrics = monitor.parse(`State             Recv-Q              Send-Q                          Local Address:Port                              Peer Address:Port              Process
+    const metrics =
+      monitor.parse(`State             Recv-Q              Send-Q                          Local Address:Port                              Peer Address:Port              Process
 ESTAB             0                   0                     [::ffff:127.0.0.1]:9998                 [::ffff:127.0.0.1]:32854               users:(("mediamtx",pid=85246,fd=11))
          ts sack cubic wscale:9,9 rto:201 rtt:0.018/0.002 ato:40 mss:50176 pmtu:65535 bytes_sent:6512320 bytes_received:259800 data_segs_out:1732 retrans:0/0
 `);
@@ -159,7 +162,8 @@ ESTAB             0                   0                     [::ffff:127.0.0.1]:9
 
   test("should drop internal mediamtx<->ffmpeg loopback relay sockets (both directions)", () => {
     const monitor = new RtmpGrouping();
-    const metrics = monitor.parse(`State             Recv-Q              Send-Q                          Local Address:Port                              Peer Address:Port              Process
+    const metrics =
+      monitor.parse(`State             Recv-Q              Send-Q                          Local Address:Port                              Peer Address:Port              Process
 ESTAB             0                   0                              127.0.0.1:42392                         127.0.0.1:1940        users:(("ffmpeg",pid=654456,fd=3))
          ts sack cubic wscale:9,9 rto:214 rtt:13.197/5.5 ato:40 mss:39936 pmtu:65535 bytes_sent:4424 bytes_received:164646660 data_segs_out:281 retrans:0/9
 ESTAB             0                   0                     [::ffff:127.0.0.1]:1940                 [::ffff:127.0.0.1]:42392       users:(("mediamtx",pid=643038,fd=12))
@@ -207,7 +211,8 @@ ESTAB             0                   0                     [::ffff:127.0.0.1]:1
 
   test("should keep outbound quality at 100 when there is no queue or retransmission pressure", () => {
     const monitor = new RtmpGrouping();
-    const metrics = monitor.parse(`State             Recv-Q              Send-Q                          Local Address:Port                              Peer Address:Port              Process
+    const metrics =
+      monitor.parse(`State             Recv-Q              Send-Q                          Local Address:Port                              Peer Address:Port              Process
 ESTAB             0                   0                                194.5.78.216:34584                              35.55.17.38:443                users:(("stunnel4",pid=345112,fd=13))
          ts sack cubic wscale:7,7 rto:241 rtt:40.158/2.79 ato:50 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:9 ssthresh:6 bytes_sent:23397755 bytes_retrans:289600 bytes_acked:23093676 bytes_received:9047 segs_out:16192 segs_in:5700 data_segs_out:16183 data_segs_in:29 send 2596145bps lastsnd:17 lastrcv:1803 lastack:30 pacing_rate 3115368bps delivery_rate 2392640bps delivered:15975 busy:50858ms rwnd_limited:658ms(1.3%) unacked:10 retrans:0/200 lost:1 sacked:1 rcv_space:14480 rcv_ssthresh:31832 notsent:0 minrtt:38 snd_wnd:813312 tcp-ulp-tls rxconf: none txconf: none
 `);
@@ -450,9 +455,7 @@ describe("RtmpGrouping.collectOnce", () => {
     // The forward details expose the active destination's remoteAddr -> path.
     expect(srtMonitor.getForwardMap().get("185.226.53.77:1935")).toBe("test");
     // SRT-inbound is still parsed off the same payload (path="test").
-    expect(
-      srtMonitor.getSnapshot().data.some((m) => m.stream_id === "test" && m.target === "INBOUND"),
-    ).toBe(true);
+    expect(srtMonitor.getSnapshot().data.some((m) => m.stream_id === "test" && m.target === "INBOUND")).toBe(true);
 
     // Real RtmpGrouping driven by ss output, reading the forward map from SrtGrouping.
     const streamMonitor = new RtmpGrouping({
@@ -696,7 +699,7 @@ ESTAB             0                   0                                194.5.78.
   });
 
   test("should emit stream_start and target_connected events", async () => {
-    let now = 1_000_000;
+    const now = 1_000_000;
     const monitor = new RtmpGrouping({
       now: () => now,
       commandExecutor: () => ({
@@ -714,7 +717,7 @@ ESTAB             0                   0                            194.5.78.216:
     const events = monitor.getEventsSince();
 
     expect(events).toHaveLength(2);
-    expect(events.map(e => e.type)).toEqual(["stream_start", "target_connected"]);
+    expect(events.map((e) => e.type)).toEqual(["stream_start", "target_connected"]);
     expect(events[0]?.target).toBe("INBOUND");
     expect(events[1]?.target).toBe("TWITCH");
   });
@@ -737,7 +740,7 @@ ESTAB             0                   0                            194.5.78.216:
          ts sack cubic wscale:7,7 rto:240 rtt:39.962/2.563 ato:50 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:101 ssthresh:71 bytes_sent:11648642 bytes_retrans:0 bytes_acked:11271781 bytes_received:8667 segs_out:8490 segs_in:2196 data_segs_out:8482 data_segs_in:20 send 29277414bps lastsnd:14 lastrcv:1212 lastack:9 pacing_rate 35132456bps delivery_rate 26294072bps delivered:8221 busy:11429ms rwnd_limited:661ms(5.8%) unacked:25 retrans:0/0 rcv_space:14480 rcv_ssthresh:31832 minrtt:37.973 snd_wnd:1775488 tcp-ulp-tls rxconf: none txconf: none`;
 
     await monitor.collectOnce();
-    
+
     // Tick 2 - massive retrans
     currentOutput = `State             Recv-Q              Send-Q                          Local Address:Port                              Peer Address:Port              Process
 ESTAB             0                   0                                194.5.78.216:1935                            109.63.168.164:5030               users:(("nginx",pid=455527,fd=4))
@@ -746,7 +749,7 @@ ESTAB             0                   33686                            194.5.78.
          ts sack cubic wscale:7,7 rto:240 rtt:39.962/2.563 ato:50 mss:1448 pmtu:1500 rcvmss:1448 advmss:1448 cwnd:101 ssthresh:71 bytes_sent:15000000 bytes_retrans:343176 bytes_acked:11271781 bytes_received:8667 segs_out:8490 segs_in:2196 data_segs_out:18482 data_segs_in:20 send 29277414bps lastsnd:14 lastrcv:1212 lastack:9 pacing_rate 35132456bps delivery_rate 26294072bps delivered:8221 busy:11429ms rwnd_limited:661ms(5.8%) unacked:25 retrans:0/10000 rcv_space:14480 rcv_ssthresh:31832 notsent:100000000 minrtt:37.973 snd_wnd:1775488 tcp-ulp-tls rxconf: none txconf: none`;
 
     await monitor.collectOnce();
-    
+
     const events = monitor.getEventsSince(2);
     expect(events.length).toBeGreaterThan(0);
     expect(events[0]?.type).toBe("quality_degraded");
@@ -776,11 +779,11 @@ ESTAB             0                   0                            194.5.78.216:
     // Now empty output
     currentOutput = "";
     await monitor.collectOnce();
-    
+
     events = monitor.getEventsSince(2);
     expect(events).toHaveLength(2);
 
-    const types = events.map(e => e.type);
+    const types = events.map((e) => e.type);
     expect(types).toContain("target_disconnected");
     expect(types).toContain("stream_end");
   });
@@ -805,7 +808,7 @@ ${infoLine(bytesSent)}
     });
 
   test("matches a forward peer rendered as IPv4-mapped IPv6 via the plain map entry", async () => {
-    let now = 1_000_000;
+    const now = 1_000_000;
     const monitor = buildMonitor(
       () => now,
       () => forwardSs("85.92.111.45:36714", "[::ffff:185.226.53.77]:1935", 45781628),
@@ -823,7 +826,11 @@ ${infoLine(bytesSent)}
     let now = 1_000_000;
     let currentOutput = forwardSs("85.92.111.45:36714", "185.226.53.77:1935", 45781628);
     let currentMap = new Map([["185.226.53.77:1935", "vk"]]);
-    const monitor = buildMonitor(() => now, () => currentOutput, () => currentMap);
+    const monitor = buildMonitor(
+      () => now,
+      () => currentOutput,
+      () => currentMap,
+    );
 
     const snap1 = await monitor.collectOnce();
     expect(snap1.streams).toHaveLength(1);
@@ -849,7 +856,11 @@ ${infoLine(bytesSent)}
     let now = 1_000_000;
     let currentOutput = forwardSs("85.92.111.45:36714", "185.226.53.77:1935", 45781628);
     let currentMap = new Map([["185.226.53.77:1935", "vk"]]);
-    const monitor = buildMonitor(() => now, () => currentOutput, () => currentMap);
+    const monitor = buildMonitor(
+      () => now,
+      () => currentOutput,
+      () => currentMap,
+    );
 
     const snap1 = await monitor.collectOnce();
     const startedAt = snap1.streams[0]!.startedAt;
@@ -872,7 +883,11 @@ ${infoLine(bytesSent)}
     let now = 1_000_000;
     let currentOutput = forwardSs("85.92.111.45:36714", "185.226.53.77:1935", 45781628);
     let currentMap = new Map([["185.226.53.77:1935", "vk"]]);
-    const monitor = buildMonitor(() => now, () => currentOutput, () => currentMap);
+    const monitor = buildMonitor(
+      () => now,
+      () => currentOutput,
+      () => currentMap,
+    );
 
     await monitor.collectOnce();
 
@@ -894,7 +909,11 @@ ${infoLine(bytesSent)}
     let now = 1_000_000;
     let currentOutput = forwardSs("85.92.111.45:36714", "185.226.53.77:1935", 45781628);
     let currentMap = new Map([["185.226.53.77:1935", "vk"]]);
-    const monitor = buildMonitor(() => now, () => currentOutput, () => currentMap);
+    const monitor = buildMonitor(
+      () => now,
+      () => currentOutput,
+      () => currentMap,
+    );
 
     await monitor.collectOnce();
 
@@ -915,13 +934,16 @@ ${infoLine(bytesSent)}
     let now = 1_000_000;
     const peerA = "185.226.53.77:1935";
     const peerB = "203.0.113.50:1935";
-    let currentOutput =
-      forwardSs("85.92.111.45:36714", peerA, 45781628) + forwardSs("85.92.111.45:36716", peerB, 1000);
+    let currentOutput = forwardSs("85.92.111.45:36714", peerA, 45781628) + forwardSs("85.92.111.45:36716", peerB, 1000);
     let currentMap = new Map([
       [peerA, "vk"],
       [peerB, "live"],
     ]);
-    const monitor = buildMonitor(() => now, () => currentOutput, () => currentMap);
+    const monitor = buildMonitor(
+      () => now,
+      () => currentOutput,
+      () => currentMap,
+    );
 
     const snap1 = await monitor.collectOnce();
     expect(snap1.streams.map((s) => s.id).sort()).toEqual(["live", "vk"]);

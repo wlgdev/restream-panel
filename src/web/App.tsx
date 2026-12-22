@@ -1,7 +1,8 @@
-import React, { useState, useEffect } from "react";
-import { Monitor } from "./pages/Monitor";
-import { Login } from "./pages/Login";
+import React, { useEffect, useState } from "react";
+
 import * as api from "./api";
+import { Login } from "./pages/Login";
+import { Monitor } from "./pages/Monitor";
 
 export function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(!!localStorage.getItem("restream_auth_token"));

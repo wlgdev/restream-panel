@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+
 import { MediamtxCollector } from "../../../src/monitor/collectors/mediamtx-collector";
 
 // Minimal new-shape /metrics: forward_dests carries pos/type and no remoteAddr.
@@ -170,7 +171,10 @@ srt_conns_ms_rtt{id="${conn}",path="test",remoteAddr="127.0.0.1:5000",state="pub
       pathInfo: {
         pathFetcher: async () => {
           pathCalls += 1;
-          return { ok: true, text: `{"tracks2":[{"codec":"H264"}],"availableTime":"2026-09-06T07:59:32.4044976+03:00"}` };
+          return {
+            ok: true,
+            text: `{"tracks2":[{"codec":"H264"}],"availableTime":"2026-09-06T07:59:32.4044976+03:00"}`,
+          };
         },
       },
     });

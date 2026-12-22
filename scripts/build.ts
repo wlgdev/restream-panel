@@ -1,6 +1,7 @@
-import { $ } from "bun";
 import { mkdir } from "fs/promises";
 import { parseArgs } from "util";
+
+import { $ } from "bun";
 
 const DIST_DIR = "./dist";
 const PUBLIC_DIR = "./public";

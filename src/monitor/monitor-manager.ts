@@ -1,9 +1,9 @@
 import type { BandwidthPoint, StreamEvent } from "../core/types";
+import type { StreamBandwidthLog } from "./bandwidth-log";
+import type { StreamEventLog } from "./event-log";
 import { mergeStreams } from "./grouping/merge-streams";
 import type { RtmpGrouping } from "./grouping/rtmp-grouping";
 import type { SrtGrouping } from "./grouping/srt-grouping";
-import type { StreamBandwidthLog } from "./bandwidth-log";
-import type { StreamEventLog } from "./event-log";
 import type { LogicalStream, MonitorSnapshot } from "./types";
 
 interface MonitorManagerOptions {

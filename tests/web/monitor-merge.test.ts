@@ -1,10 +1,7 @@
 import { describe, expect, it } from "bun:test";
+
+import { MAX_CLIENT_EVENTS, mergeBandwidthHistory, mergeEventLog } from "../../src/web/lib/monitor-merge";
 import type { BandwidthPoint, StreamEvent } from "../../src/web/types";
-import {
-  MAX_CLIENT_EVENTS,
-  mergeBandwidthHistory,
-  mergeEventLog,
-} from "../../src/web/lib/monitor-merge";
 
 const point = (time: number, inboundBps: number | null = 5000): BandwidthPoint => ({
   time,
@@ -46,11 +43,9 @@ describe("mergeBandwidthHistory", () => {
 
   it("keeps the old inbound value when the overlap refresh carries null", () => {
     const prev = { s1: [point(100, 5000)] };
-    const next = mergeBandwidthHistory(
-      prev,
-      { s1: [{ time: 100, inboundBps: null, outbounds: { VK_dest: 100 } }] },
-      ["s1"],
-    );
+    const next = mergeBandwidthHistory(prev, { s1: [{ time: 100, inboundBps: null, outbounds: { VK_dest: 100 } }] }, [
+      "s1",
+    ]);
 
     expect(next["s1"]![0]!.inboundBps).toBe(5000);
     expect(next["s1"]![0]!.outbounds).toEqual({ TWITCH_dest: 4900, VK_dest: 100 });

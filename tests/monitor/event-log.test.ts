@@ -1,4 +1,5 @@
-import { expect, test, describe } from "bun:test";
+import { describe, expect, test } from "bun:test";
+
 import { StreamEventLog } from "../../src/monitor/event-log";
 
 describe("StreamEventLog", () => {
@@ -49,7 +50,7 @@ describe("StreamEventLog", () => {
     const log = new StreamEventLog();
     log.push({ timestamp: "1", type: "stream_start", protocol: "RTMP", streamId: "1", target: "1", peerIp: null });
     log.push({ timestamp: "2", type: "stream_start", protocol: "RTMP", streamId: "1", target: "1", peerIp: null });
-    
+
     expect(log.getSince().length).toBe(2);
   });
 
@@ -58,7 +59,7 @@ describe("StreamEventLog", () => {
     log.push({ timestamp: "1", type: "stream_start", protocol: "RTMP", streamId: "1", target: "1", peerIp: null });
     log.push({ timestamp: "2", type: "stream_start", protocol: "RTMP", streamId: "1", target: "1", peerIp: null });
     log.push({ timestamp: "3", type: "stream_start", protocol: "RTMP", streamId: "1", target: "1", peerIp: null });
-    
+
     const after1 = log.getSince(1);
     expect(after1.length).toBe(2);
     expect(after1[0]?.seq).toBe(2);

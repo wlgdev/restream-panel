@@ -16,7 +16,7 @@ permissions:
 jobs:
   deploy:
     name: Release
-    runs-on: ubuntu-latest 
+    runs-on: ubuntu-latest
 
     steps:
       - name: Echo Bump Type

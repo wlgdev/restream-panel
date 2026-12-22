@@ -1,12 +1,7 @@
 import * as fs from "node:fs";
-import { RtmpTargetResolver, type ResolvedRtmpTarget } from "./rtmp-target-resolver";
-import {
-  canonicalAddr,
-  extractIp,
-  isLoopbackAddress,
-  isMonitoredInboundAddress,
-  normalizeAddr,
-} from "../net-addr";
+
+import { canonicalAddr, extractIp, isLoopbackAddress, isMonitoredInboundAddress, normalizeAddr } from "../net-addr";
+import { type ResolvedRtmpTarget, RtmpTargetResolver } from "./rtmp-target-resolver";
 
 export interface StreamMetrics {
   target: string;
@@ -75,9 +70,7 @@ export interface SsMaps {
   publishMap: Map<string, string>;
 }
 
-export type SsCollectResult =
-  | { success: true; metrics: StreamMetrics[] }
-  | { success: false; error: string };
+export type SsCollectResult = { success: true; metrics: StreamMetrics[] } | { success: false; error: string };
 
 export interface SsCollectorOptions {
   commandExecutor?: () => CommandExecutionResult;
@@ -181,10 +174,7 @@ export class SsCollector {
           targetName = "TWITCH";
         } else if (publishPath) {
           targetName = "INBOUND";
-        } else if (
-          (line.includes("ffmpeg") || line.includes("mediamtx")) &&
-          !isLoopbackAddress(peerAddress)
-        ) {
+        } else if ((line.includes("ffmpeg") || line.includes("mediamtx")) && !isLoopbackAddress(peerAddress)) {
           targetName = "UNKNOWN";
         } else if (
           isMonitoredInboundAddress(peerAddress) &&
@@ -209,12 +199,7 @@ export class SsCollector {
 
           currentTarget = {
             target: targetName,
-            protocol:
-              targetName === "INBOUND"
-                ? "RTMP"
-                : peerAddress.endsWith(":443")
-                  ? "RTMPS"
-                  : "RTMP",
+            protocol: targetName === "INBOUND" ? "RTMP" : peerAddress.endsWith(":443") ? "RTMPS" : "RTMP",
             recv_q: recvQ,
             send_q: sendQ,
             local_ip: localAddress,

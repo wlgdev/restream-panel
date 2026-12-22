@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+
 import { mergeStreams } from "../../../src/monitor/grouping/merge-streams";
 import type { ConnectionItem, LogicalStreamItem } from "../../../src/web/types";
 
