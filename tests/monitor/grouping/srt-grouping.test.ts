@@ -348,7 +348,7 @@ srtla_groups{id="grp",path="test"} 1
     const realFetch = globalThis.fetch;
     let requestedUrl = "";
 
-    globalThis.fetch = (async (input: any) => {
+    globalThis.fetch = (async (input: string | URL | Request) => {
       requestedUrl = typeof input === "string" ? input : input.toString();
       return new Response("# srt_conns 0", { status: 200 });
     }) as typeof fetch;

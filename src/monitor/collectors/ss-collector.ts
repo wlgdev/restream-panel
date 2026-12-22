@@ -6,7 +6,7 @@ import { type ResolvedRtmpTarget, RtmpTargetResolver } from "./rtmp-target-resol
 export interface StreamMetrics {
   target: string;
   protocol: "RTMP" | "RTMPS";
-  stream_id?: string;
+  stream_id: string;
   pid: number | null;
   local_ip: string | null;
   peer_ip: string | null;
@@ -206,10 +206,8 @@ export class SsCollector {
             peer_ip: peerAddress,
             pid,
             stream_id:
-              publishPath ??
-              (line.includes("ffmpeg")
-                ? (this.getFfmpegStreamId(pid) ?? undefined)
-                : this.getForwardStreamId(peerAddress)),
+              publishPath ||
+              (line.includes("ffmpeg") ? (this.getFfmpegStreamId(pid) ?? "") : this.getForwardStreamId(peerAddress)),
           };
         }
 
@@ -299,7 +297,7 @@ export class SsCollector {
     return null;
   }
 
-  private getForwardStreamId(peerAddress: string): string | undefined {
+  private getForwardStreamId(peerAddress: string): string {
     // mediamtx outbound RTMP sockets carry no path of their own (mediamtx is one
     // process shared by all forwards, so cmdline cannot disambiguate them the way
     // it does for per-stream ffmpeg). Correlate them against the forward_dests
@@ -310,11 +308,12 @@ export class SsCollector {
     return (
       this.lastForwardMap.get(canonicalAddr(peerAddress)) ??
       this.lastForwardMap.get(normalizeAddr(peerAddress)) ??
-      this.lastForwardMap.get(peerAddress)
+      this.lastForwardMap.get(peerAddress) ??
+      ""
     );
   }
 
-  private lookupPublishPath(peerAddress: string): string | undefined {
+  private lookupPublishPath(peerAddress: string): string {
     // Correlate a socket's peer against the rtmp_conns publisher map mirrored from
     // mediamtx metrics. ss renders an IPv4 peer accepted on an IPv6 listener as a bracketed
     // IPv4-mapped address ("[::ffff:1.2.3.4]:5678") while mediamtx reports the same
@@ -323,7 +322,8 @@ export class SsCollector {
     return (
       this.lastPublishMap.get(canonicalAddr(peerAddress)) ??
       this.lastPublishMap.get(normalizeAddr(peerAddress)) ??
-      this.lastPublishMap.get(peerAddress)
+      this.lastPublishMap.get(peerAddress) ??
+      ""
     );
   }
 
@@ -352,7 +352,6 @@ export class SsCollector {
 
     if (prevState) {
       const deltaSent = target.bytes_sent - prevState.bytes_sent;
-      const deltaReceived = target.bytes_received - prevState.bytes_received;
       const deltaRetrans = target.bytes_retrans - prevState.bytes_retrans;
       const deltaRetransPackets = target.retrans_total - prevState.retrans_total;
       const deltaDataSegments = target.data_segs_out - prevState.data_segs_out;

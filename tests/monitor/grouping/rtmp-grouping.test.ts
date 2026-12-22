@@ -157,7 +157,7 @@ ESTAB             0                   0                     [::ffff:127.0.0.1]:9
 
     expect(metrics).toHaveLength(1);
     expect(metrics[0]?.target).toBe("UNKNOWN");
-    expect(metrics[0]?.stream_id).toBeUndefined();
+    expect(metrics[0]?.stream_id).toBe("");
   });
 
   test("should drop internal mediamtx<->ffmpeg loopback relay sockets (both directions)", () => {
@@ -432,7 +432,7 @@ describe("RtmpGrouping.collectOnce", () => {
     const snapshot = await monitor.collectOnce();
 
     expect(snapshot.data).toHaveLength(1);
-    expect(snapshot.data[0]?.stream_id).toBeUndefined();
+    expect(snapshot.data[0]?.stream_id).toBe("");
   });
 
   test("correlates mediamtx outbound to SRT-inbound across monitors via the forward map", async () => {
@@ -587,7 +587,7 @@ srt_conns_ms_rtt{id="rd",path="cloudru",remoteAddr="213.171.28.227:44785",state=
 
     expect(snapshot.data).toHaveLength(1);
     expect(snapshot.data[0]?.target).toBe("UNKNOWN");
-    expect(snapshot.data[0]?.stream_id).toBeUndefined();
+    expect(snapshot.data[0]?.stream_id).toBe("");
     expect(snapshot.streams).toHaveLength(0);
     expect(monitor.getEventsSince()).toEqual([]);
   });
@@ -902,7 +902,7 @@ ${infoLine(bytesSent)}
 
     expect(snap3.streams).toEqual([]);
     expect(snap3.data).toHaveLength(1);
-    expect(snap3.data[0]?.stream_id).toBeUndefined();
+    expect(snap3.data[0]?.stream_id).toBe("");
   });
 
   test("keeps the orphan when the peer belongs to another platform", async () => {
@@ -927,7 +927,7 @@ ${infoLine(bytesSent)}
     const snap3 = await monitor.collectOnce();
 
     expect(snap3.streams).toEqual([]);
-    expect(snap3.data[0]?.stream_id).toBeUndefined();
+    expect(snap3.data[0]?.stream_id).toBe("");
   });
 
   test("keeps the orphan when several streams are known (no cross-stream guess)", async () => {
@@ -960,6 +960,6 @@ ${infoLine(bytesSent)}
     const snap3 = await monitor.collectOnce();
 
     expect(snap3.streams).toEqual([]);
-    expect(snap3.data[0]?.stream_id).toBeUndefined();
+    expect(snap3.data[0]?.stream_id).toBe("");
   });
 });

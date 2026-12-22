@@ -2,7 +2,7 @@ import { join } from "path";
 
 import { forwardGetTest, metrics1, metrics2, metrics3, pathGetTest } from "../mocks/srt";
 import { test_vk } from "../mocks/ss";
-import { createApiServer } from "./api";
+import { type ApiServerOptions, createApiServer } from "./api";
 import { loadConfig } from "./config";
 import { StreamBandwidthLog } from "./monitor/bandwidth-log";
 import { StreamEventLog } from "./monitor/event-log";
@@ -63,7 +63,7 @@ const certDir = process.cwd();
 const keyPath = join(certDir, "key.pem");
 const certPath = join(certDir, "cert.pem");
 
-let serveOptions: any = {};
+let serveOptions: ApiServerOptions = {};
 let protocol = "http";
 
 try {
@@ -83,12 +83,19 @@ try {
   console.warn("Error checking for SSL certificates:", err);
 }
 
+function isAddressInUseError(err: unknown): boolean {
+  if (typeof err === "object" && err !== null && "code" in err && err.code === "EADDRINUSE") {
+    return true;
+  }
+  return String(err).includes("EADDRINUSE");
+}
+
 // Bun.serve binds synchronously and throws on EADDRINUSE.
 let server: ReturnType<typeof createApiServer>;
 try {
   server = createApiServer(config, manager, serveOptions);
 } catch (err: unknown) {
-  if ((err as any)?.code === "EADDRINUSE" || String(err).includes("EADDRINUSE")) {
+  if (isAddressInUseError(err)) {
     console.error(`\n❌ Error: Port ${config.port} is already in use!`);
     console.error(`   Please stop the other instance of Restream Panel (or check for 'bun' processes).`);
     console.error(`   Alternatively, use '--port=XXXX' to specify a different port.\n`);
@@ -117,8 +124,8 @@ console.log("\nDefault credentials: admin / restream");
 console.log("Press Ctrl+C to stop the server");
 
 // Global error handler for the process to catch binding errors if app.listen is async
-process.on("uncaughtException", (err: any) => {
-  if (err.code === "EADDRINUSE") {
+process.on("uncaughtException", (err) => {
+  if (isAddressInUseError(err)) {
     console.error(`\n❌ Error: Port ${config.port} is already in use!`);
     console.error(`   Please stop the other instance of Restream Panel (or check for 'bun' processes).`);
     console.error(`   Alternatively, use '--port=XXXX' to specify a different port.\n`);
@@ -129,8 +136,8 @@ process.on("uncaughtException", (err: any) => {
 });
 
 // Handle unhandled promise rejections too
-process.on("unhandledRejection", (err: any) => {
-  if (err?.code === "EADDRINUSE" || err?.message?.includes("EADDRINUSE")) {
+process.on("unhandledRejection", (err) => {
+  if (isAddressInUseError(err)) {
     console.error(`\n❌ Error: Port ${config.port} is already in use!`);
     console.error(`   Please stop the other instance of Restream Panel.`);
     process.exit(1);

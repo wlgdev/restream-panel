@@ -161,11 +161,13 @@ export function StreamBandwidthChart({ streamId, history, inbound, outbound }: P
     const width = containerRef.current.clientWidth || 800;
     const height = 220;
 
+    const currentSeriesMeta = seriesMetaRef.current;
+
     const seriesConfig: uPlot.Series[] = [
       {
         label: "Time",
       },
-      ...seriesMetaList.map((s) => ({
+      ...currentSeriesMeta.map((s) => ({
         label: s.label,
         stroke: s.color,
         width: 2,
@@ -308,9 +310,9 @@ export function StreamBandwidthChart({ streamId, history, inbound, outbound }: P
       series: seriesConfig,
     };
 
-    const inst = new uPlot(opts, chartData, plotRef.current);
+    const inst = new uPlot(opts, chartDataRef.current, plotRef.current);
     uplotInstance.current = inst;
-    appliedKeysRef.current = seriesMetaList.map((s) => s.key);
+    appliedKeysRef.current = currentSeriesMeta.map((s) => s.key);
 
     const resizeObserver = new ResizeObserver((entries) => {
       for (const entry of entries) {

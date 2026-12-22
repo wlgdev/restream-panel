@@ -63,7 +63,9 @@ export class StreamBandwidthLog {
       if (point.inboundBps !== null) {
         lastPoint.inboundBps = point.inboundBps;
       }
-      lastPoint.outbounds = { ...lastPoint.outbounds, ...point.outbounds };
+      for (const [key, value] of Object.entries(point.outbounds)) {
+        lastPoint.outbounds[key] = value;
+      }
       return;
     }
 

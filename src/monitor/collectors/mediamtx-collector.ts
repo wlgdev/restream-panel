@@ -568,8 +568,9 @@ export class MediamtxCollector {
         this.pathCache.delete(path);
         this.readersCache.delete(path);
         this.startedAtCache.delete(path);
-        for (const [key, cached] of [...this.forwardCache.entries()]) {
-          if (cached.path === path) this.forwardCache.delete(key);
+        for (const key of [...this.forwardCache.keys()]) {
+          const cached = this.forwardCache.get(key);
+          if (cached?.path === path) this.forwardCache.delete(key);
         }
       }
     }

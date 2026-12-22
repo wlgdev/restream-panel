@@ -12,7 +12,9 @@ let embedded: { EMBEDDED_HTML: string; EMBEDDED_CSS: string; EMBEDDED_JS: string
 if (!isRunningFromSource) {
   try {
     embedded = require("../embedded");
-  } catch {}
+  } catch {
+    embedded = null;
+  }
 }
 
 function serveEmbedded(content: string, contentType: string): Response {
