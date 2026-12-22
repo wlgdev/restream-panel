@@ -1,9 +1,9 @@
 {
   "name": "restream-panel",
-  "module": "src/main.ts",
-  "type": "module",
+  "version": "0.4.0",
   "private": true,
-  "version": "0.3.8",
+  "type": "module",
+  "module": "src/main.ts",
   "scripts": {
     "dev": "bun run --hot src/main.ts",
     "dev:mock": "MOCK=1 bun run --hot src/main.ts",
@@ -16,6 +16,11 @@
     "test": "bun test",
     "test:watch": "bun test --watch"
   },
+  "dependencies": {
+    "react": "^19.2.4",
+    "react-dom": "^19.2.4",
+    "uplot": "^1.6.32"
+  },
   "devDependencies": {
     "@types/bun": "latest",
     "@types/react": "^19.2.14",
@@ -23,10 +28,5 @@
   },
   "peerDependencies": {
     "typescript": "^5"
-  },
-  "dependencies": {
-    "react": "^19.2.4",
-    "react-dom": "^19.2.4",
-    "uplot": "^1.6.32"
   }
 }

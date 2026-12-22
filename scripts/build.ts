@@ -1,6 +1,7 @@
-import { $ } from "bun";
 import { mkdir } from "fs/promises";
 import { parseArgs } from "util";
+
+import { $ } from "bun";
 
 const DIST_DIR = "./dist";
 const PUBLIC_DIR = "./public";
@@ -56,8 +57,11 @@ export const EMBEDDED_JS = ${JSON.stringify(js)};
   const outfile = `${DIST_DIR}/restream-panel${ext}`;
   await mkdir(DIST_DIR, { recursive: true });
 
+  const hostTarget = process.platform === "win32" ? "bun-windows-x64" : "bun-linux-x64";
+  const aotFlags = target === hostTarget ? ["--aot"] : ["--no-aot"];
+
   console.log(`   Target: ${target}`);
-  await $`bun build src/main.ts --compile --target=${target} --outfile ${outfile} ${defineFlags}`;
+  await $`bun build src/main.ts --compile ${aotFlags} --trim --target=${target} --outfile ${outfile} ${defineFlags}`;
 
   console.log(`\n✅ Build complete! Binary: ${outfile}`);
 }

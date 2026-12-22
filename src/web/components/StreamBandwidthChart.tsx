@@ -1,8 +1,9 @@
-import React, { useEffect, useRef, useState, useMemo } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import uPlot from "uplot";
-import type { ConnectionItem } from "../types";
+
 import type { BandwidthPoint } from "../../core/types";
 import { formatBitrate, targetColor, targetLabel } from "../lib/format";
+import type { ConnectionItem } from "../types";
 
 export type { BandwidthPoint };
 
@@ -160,11 +161,13 @@ export function StreamBandwidthChart({ streamId, history, inbound, outbound }: P
     const width = containerRef.current.clientWidth || 800;
     const height = 220;
 
+    const currentSeriesMeta = seriesMetaRef.current;
+
     const seriesConfig: uPlot.Series[] = [
       {
         label: "Time",
       },
-      ...seriesMetaList.map((s) => ({
+      ...currentSeriesMeta.map((s) => ({
         label: s.label,
         stroke: s.color,
         width: 2,
@@ -307,9 +310,9 @@ export function StreamBandwidthChart({ streamId, history, inbound, outbound }: P
       series: seriesConfig,
     };
 
-    const inst = new uPlot(opts, chartData, plotRef.current);
+    const inst = new uPlot(opts, chartDataRef.current, plotRef.current);
     uplotInstance.current = inst;
-    appliedKeysRef.current = seriesMetaList.map((s) => s.key);
+    appliedKeysRef.current = currentSeriesMeta.map((s) => s.key);
 
     const resizeObserver = new ResizeObserver((entries) => {
       for (const entry of entries) {

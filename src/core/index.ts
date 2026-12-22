@@ -1,8 +1,1 @@
-export type {
-  BandwidthPoint,
-  EventTargetMetrics,
-  StreamEvent,
-  StreamEventType,
-  Track,
-  TrackCodecProps,
-} from "./types";
+export type { BandwidthPoint, EventTargetMetrics, StreamEvent, StreamEventType, Track, TrackCodecProps } from "./types";

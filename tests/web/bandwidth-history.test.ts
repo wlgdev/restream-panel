@@ -1,6 +1,7 @@
 import { describe, expect, it } from "bun:test";
-import type { ConnectionItem } from "../../src/web/types";
+
 import type { BandwidthPoint } from "../../src/web/components/StreamBandwidthChart";
+import type { ConnectionItem } from "../../src/web/types";
 
 describe("Stream Bandwidth Chart Data Processing", () => {
   it("extracts rx_bps for inbound and tx_bps for outbound targets", () => {
@@ -113,4 +114,3 @@ describe("Stream Bandwidth Chart Data Processing", () => {
     expect(merged.map((p) => p.time)).toEqual([100, 105, 110, 115, 120]);
   });
 });
-

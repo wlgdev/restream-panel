@@ -1,6 +1,6 @@
 import type { AppConfig } from "../config";
-import type { MonitorManager } from "../monitor/monitor-manager";
 import type { BandwidthPoint } from "../core/types";
+import type { MonitorManager } from "../monitor/monitor-manager";
 import type { MonitorFrame } from "../monitor/types";
 import { createAuthMiddleware } from "./auth";
 
@@ -12,7 +12,9 @@ let embedded: { EMBEDDED_HTML: string; EMBEDDED_CSS: string; EMBEDDED_JS: string
 if (!isRunningFromSource) {
   try {
     embedded = require("../embedded");
-  } catch {}
+  } catch {
+    embedded = null;
+  }
 }
 
 function serveEmbedded(content: string, contentType: string): Response {
@@ -54,11 +56,7 @@ export interface ApiServerOptions {
   tls?: { key: Bun.BunFile; cert: Bun.BunFile };
 }
 
-export function createApiServer(
-  config: AppConfig,
-  manager: MonitorManager,
-  serveOptions: ApiServerOptions = {},
-) {
+export function createApiServer(config: AppConfig, manager: MonitorManager, serveOptions: ApiServerOptions = {}) {
   const checkAuth = createAuthMiddleware(config);
 
   return Bun.serve({
@@ -144,7 +142,7 @@ export function createApiServer(
           headers: {
             "Content-Type": "text/event-stream",
             "Cache-Control": "no-cache",
-            Connection: "keep-alive",
+            "Connection": "keep-alive",
           },
         });
       },

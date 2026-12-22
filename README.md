@@ -55,29 +55,33 @@ The panel is read-only: it never edits server configuration.
 
 ### Prerequisites
 
-- [Bun](https://bun.sh/) version 1.4+
+- [Bun](https://bun.sh/) version 1.5+
 - A local or remote MediaMTX with API enabled (`/metrics`, `/v3/paths/get/*`, `/v3/paths/forward-dests/get`).
   On Linux, `ss -itnop` is used for RTMP TCP metrics.
 
 ### Installation
 
 1. Clone the repository:
+
    ```sh
    git clone <repository_url>
    cd restream-panel
    ```
 
 2. Install dependencies:
+
    ```sh
    bun install
    ```
 
 3. Run against the real MediaMTX:
+
    ```sh
    bun run dev
    ```
 
 4. Run with mock fixtures (no `ss`/MediaMTX needed):
+
    ```sh
    bun run dev:mock
    ```
@@ -105,6 +109,7 @@ and watch the Monitor page: active streams, unassociated connections, event log.
 Currently, there is no automated CI/CD pipeline for deployment.
 
 To deploy on a production server:
+
 1. Compile the Linux binary: `bun run build:linux`.
 2. Copy the resulting binary to your restream server (static assets are embedded).
 3. Run the binary manually or as a background service (e.g., via systemd).

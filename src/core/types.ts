@@ -20,11 +20,7 @@ export interface BandwidthPoint {
 }
 
 export type StreamEventType =
-  | "stream_start"
-  | "stream_end"
-  | "target_connected"
-  | "target_disconnected"
-  | "quality_degraded";
+  "stream_start" | "stream_end" | "target_connected" | "target_disconnected" | "quality_degraded";
 
 export interface EventTargetMetrics {
   health: number;

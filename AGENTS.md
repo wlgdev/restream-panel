@@ -19,10 +19,10 @@ mediamtx (RTMP/SRT), mediamtx раздаёт/форвардит наружу. П
 
 - `src/monitor/` — `monitor-manager.ts` (единый тик → `MonitorSnapshot` для SSE);
   `collectors/` (`ss-collector.ts` — TCP, `mediamtx-collector.ts` — весь /metrics
-  + треки путей, `rtmp-target-resolver.ts`); `grouping/` (`rtmp-grouping.ts`,
-  `srt-grouping.ts` — группировка в логические стримы, `merge-streams.ts` —
-  слияние rtmp+srt по id на сервере); `event-log.ts`, `bandwidth-log.ts`,
-  `net-addr.ts`.
+  - треки путей, `rtmp-target-resolver.ts`); `grouping/` (`rtmp-grouping.ts`,
+    `srt-grouping.ts` — группировка в логические стримы, `merge-streams.ts` —
+    слияние rtmp+srt по id на сервере); `event-log.ts`, `bandwidth-log.ts`,
+    `net-addr.ts`.
 - `src/api/` — `Bun.serve({ routes })`, SSE `GET /api/monitor/stream` (первый кадр —
   полный снапшот, дальше каждые ~5с только дельты: свежие точки bandwidth +
   свежие события; клиент мержит в `Monitor` через `web/lib/monitor-merge.ts`),

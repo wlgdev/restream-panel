@@ -1,5 +1,5 @@
-import { isLoopbackRemote } from "../net-addr";
 import type { Track } from "../../core/types";
+import { isLoopbackRemote } from "../net-addr";
 
 // Options for the mediamtx control-API добивка (per-path GETs). Everything mediamtx
 // lives in this collector; grouping layers only call ensurePaths/getTracks/getReaders.
@@ -301,11 +301,7 @@ export class MediamtxCollector {
   // Paths with anything worth keeping per-path details for: SRT connections,
   // actively-forwarding destinations, and RTMP connections (publishers and
   // readers alike — a watched path stays watched).
-  private static collectActivePaths(
-    raw: RawSrtMetric[],
-    dests: ForwardDest[],
-    rtmpConns: RtmpConn[],
-  ): Set<string> {
+  private static collectActivePaths(raw: RawSrtMetric[], dests: ForwardDest[], rtmpConns: RtmpConn[]): Set<string> {
     const active = new Set<string>();
     for (const conn of raw) active.add(conn.path);
     for (const dest of dests) {
@@ -572,8 +568,9 @@ export class MediamtxCollector {
         this.pathCache.delete(path);
         this.readersCache.delete(path);
         this.startedAtCache.delete(path);
-        for (const [key, cached] of [...this.forwardCache.entries()]) {
-          if (cached.path === path) this.forwardCache.delete(key);
+        for (const key of [...this.forwardCache.keys()]) {
+          const cached = this.forwardCache.get(key);
+          if (cached?.path === path) this.forwardCache.delete(key);
         }
       }
     }
@@ -589,11 +586,7 @@ export class MediamtxCollector {
   private evictDeadPaths(active: Set<string>): void {
     for (const name of [...this.pathCache.keys()]) {
       if (active.has(name)) continue;
-      if (
-        this.pathCache.get(name)!.length === 0 &&
-        !this.readersCache.has(name) &&
-        !this.startedAtCache.has(name)
-      ) {
+      if (this.pathCache.get(name)!.length === 0 && !this.readersCache.has(name) && !this.startedAtCache.has(name)) {
         continue;
       }
       this.pathCache.delete(name);

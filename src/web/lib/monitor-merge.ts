@@ -69,7 +69,5 @@ export function mergeEventLog(prev: StreamEvent[], delta: StreamEvent[]): Stream
   if (fresh.length === 0) return prev;
 
   const merged = [...prev, ...fresh];
-  return merged.length > MAX_CLIENT_EVENTS
-    ? merged.slice(merged.length - MAX_CLIENT_EVENTS)
-    : merged;
+  return merged.length > MAX_CLIENT_EVENTS ? merged.slice(merged.length - MAX_CLIENT_EVENTS) : merged;
 }

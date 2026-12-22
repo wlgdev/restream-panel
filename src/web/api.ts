@@ -55,4 +55,3 @@ async function request<T>(path: string, options?: RequestInit): Promise<T> {
 export async function getStatus() {
   return request<{ status: { app: { ip: string } } }>("/system/status");
 }
-

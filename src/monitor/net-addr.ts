@@ -60,7 +60,9 @@ export function isLoopbackAddress(address: string): boolean {
 
 export function isLoopbackRemote(address: string): boolean {
   // ip:port with an optional bracketed IPv6 host ([::1]:5000).
-  const host = address.startsWith("[") ? address.slice(1, address.lastIndexOf("]")) : address.slice(0, address.lastIndexOf(":"));
+  const host = address.startsWith("[")
+    ? address.slice(1, address.lastIndexOf("]"))
+    : address.slice(0, address.lastIndexOf(":"));
 
   return host === "::1" || host === "::ffff:127.0.0.1" || host.startsWith("127.");
 }

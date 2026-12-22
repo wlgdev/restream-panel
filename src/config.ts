@@ -19,7 +19,7 @@ export const DEFAULT_CONFIG: AppConfig = {
 export function parseArgs(): Partial<AppConfig> {
   const args = process.argv.slice(2);
   const config: Partial<AppConfig> = {};
-  let authPartial: { username?: string; password?: string } = {};
+  const authPartial: { username?: string; password?: string } = {};
 
   for (const arg of args) {
     if (arg.startsWith("--port=")) {

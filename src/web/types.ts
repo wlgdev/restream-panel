@@ -1,10 +1,4 @@
-import type {
-  BandwidthPoint,
-  EventTargetMetrics,
-  StreamEvent,
-  Track,
-  TrackCodecProps,
-} from "../core/types";
+import type { BandwidthPoint, EventTargetMetrics, StreamEvent, Track, TrackCodecProps } from "../core/types";
 
 export type { BandwidthPoint, EventTargetMetrics, StreamEvent, Track, TrackCodecProps };
 

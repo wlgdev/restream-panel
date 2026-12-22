@@ -1,7 +1,7 @@
-import type { RtmpTargetResolver } from "../collectors/rtmp-target-resolver";
-import { StreamEventLog } from "../event-log";
 import type { StreamBandwidthLog } from "../bandwidth-log";
+import type { RtmpTargetResolver } from "../collectors/rtmp-target-resolver";
 import { SsCollector, type StreamMetrics } from "../collectors/ss-collector";
+import { StreamEventLog } from "../event-log";
 import { canonicalAddr, isMonitoredInboundAddress } from "../net-addr";
 import type { LogicalStream, TrackSource } from "../types";
 
@@ -77,7 +77,10 @@ export class RtmpGrouping {
   private readonly eventLog: StreamEventLog;
   private readonly streamBandwidthLog?: StreamBandwidthLog;
   private readonly tracks?: TrackSource;
-  private readonly lastKnownConnections = new Map<string, { target: string; streamId: string; peerIp: string | null; loggedStart?: boolean }>();
+  private readonly lastKnownConnections = new Map<
+    string,
+    { target: string; streamId: string; peerIp: string | null; loggedStart?: boolean }
+  >();
   private readonly retiredStreams = new Map<string, RetiredStreamState>();
   private readonly streamLastPeer = new Map<string, string | null>();
 
@@ -227,9 +230,7 @@ export class RtmpGrouping {
       // stays unclassified — but it must not grab a time-window association slot belonging
       // to an unrelated stream during that first tick.
       const isMediamtxListenerSocket =
-        metric.target !== "INBOUND" &&
-        !metric.stream_id &&
-        isMonitoredInboundAddress(metric.local_ip);
+        metric.target !== "INBOUND" && !metric.stream_id && isMonitoredInboundAddress(metric.local_ip);
 
       if (!this.firstSeen.has(key)) {
         this.firstSeen.set(key, now);
@@ -534,5 +535,4 @@ export class RtmpGrouping {
     if (paths.size === 0) return;
     await this.tracks.ensurePaths(paths);
   }
-
 }

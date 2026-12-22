@@ -1,6 +1,6 @@
-import type { StreamEventLog } from "../event-log";
 import type { StreamBandwidthLog } from "../bandwidth-log";
-import { MediamtxCollector, type SrtMetrics, type PathInfoOptions } from "../collectors/mediamtx-collector";
+import { MediamtxCollector, type PathInfoOptions, type SrtMetrics } from "../collectors/mediamtx-collector";
+import type { StreamEventLog } from "../event-log";
 import type { LogicalStream } from "../types";
 
 export interface SrtSnapshot {
