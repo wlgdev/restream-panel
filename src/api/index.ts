@@ -4,8 +4,7 @@ import type { MonitorManager } from "../monitor/monitor-manager";
 import type { MonitorFrame } from "../monitor/types";
 import { createAuthMiddleware } from "./auth";
 
-// Detect if running from source (.ts) or binary
-const isRunningFromSource = Bun.main.endsWith(".ts");
+const isRunningFromSource = await Bun.file(Bun.main).exists();
 
 let embedded: { EMBEDDED_HTML: string; EMBEDDED_CSS: string; EMBEDDED_JS: string } | null = null;
 
