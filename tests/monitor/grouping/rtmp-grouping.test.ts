@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 
-import { forwardGetTest, metrics1 } from "../../../mocks/srt";
+import { combinedTick1, forwardVk } from "../../../mocks/srt";
 import {
   allMockSsOutputs,
   input,
@@ -436,19 +436,9 @@ describe("RtmpGrouping.collectOnce", () => {
   });
 
   test("correlates mediamtx outbound to SRT-inbound across monitors via the forward map", async () => {
-    // Real SrtGrouping driven by the custom mediamtx metrics (paths + forward + srt_conns).
-    // The ss fixture below dials 185.226.53.77:1935, so the forward stub reports that peer
-    // (the verbatim snapshot remoteAddr is asserted in srt-grouping.test.ts instead).
-    const forwardGetVk = forwardGetTest.replace("45.136.22.81:1935", "185.226.53.77:1935");
     const srtMonitor = new SrtGrouping({
-      metricsFetcher: async () => ({
-        success: true,
-        stdout: metrics1,
-        stderr: "",
-      }),
-      pathInfo: {
-        forwardFetcher: async () => ({ ok: true as const, text: forwardGetVk }),
-      },
+      useMockData: true,
+      mockTicks: [{ ...combinedTick1, forwards: { test: [forwardVk] } }],
     });
     await srtMonitor.collectOnce();
 
@@ -544,18 +534,15 @@ ESTAB             0                   0                                194.5.78.
 
   test("correlates a direct mediamtx publisher to an SRT consumer of the same path across monitors", async () => {
     // Mirrors the reported scenario: publisher pushes RTMP straight into mediamtx while a
-    // third-party client pulls the same path via SRT. SrtGrouping owns the mediamtx metrics
-    // payload carrying both rtmp_conns and srt_conns sections.
-    const metricsPayload = `# RTMP connections
-rtmp_conns{id="pub",path="cloudru",remoteAddr="109.63.131.27:58938",state="publish"} 1
-
-# SRT connections
-srt_conns{id="rd",path="cloudru",remoteAddr="213.171.28.227:44785",state="read"} 1
-srt_conns_ms_rtt{id="rd",path="cloudru",remoteAddr="213.171.28.227:44785",state="read"} 272.865973768724
-`;
-
+    // third-party client pulls the same path via SRT.
     const srtMonitor = new SrtGrouping({
-      metricsFetcher: async () => ({ success: true, stdout: metricsPayload, stderr: "" }),
+      useMockData: true,
+      mockTicks: [
+        {
+          rtmpConns: [{ id: "pub", path: "cloudru", remoteAddr: "109.63.131.27:58938", state: "publish" }],
+          srtConns: [{ id: "rd", path: "cloudru", remoteAddr: "213.171.28.227:44785", state: "read", msRTT: 272.87 }],
+        },
+      ],
     });
     await srtMonitor.collectOnce();
     expect(srtMonitor.getPublishMap().get("109.63.131.27:58938")).toBe("cloudru");

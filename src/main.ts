@@ -1,6 +1,6 @@
 import { join } from "path";
 
-import { forwardGetTest, metrics1, metrics2, metrics3, pathGetTest } from "../mocks/srt";
+import { vkDemoTicks } from "../mocks/srt";
 import { test_vk } from "../mocks/ss";
 import { type ApiServerOptions, createApiServer } from "./api";
 import { loadConfig } from "./config";
@@ -20,24 +20,9 @@ const sharedBandwidthLog = new StreamBandwidthLog();
 
 const srtGrouping = new SrtGrouping({
   useMockData,
-  mockOutputs: [metrics1, metrics2, metrics3],
+  mockTicks: vkDemoTicks,
   eventLog: sharedEventLog,
   streamBandwidthLog: sharedBandwidthLog,
-  // Forward id is the one mediamtx reports in /metrics; mockForwards is keyed "path:id".
-  // The ss fixture dials 185.226.53.77:1935 (VK) while the verbatim snapshot forward peer
-  // is 45.136.22.81 — remapped so the mock demo keeps a merged stream, like production
-  // where both sides come from the same server.
-  pathInfo: useMockData
-    ? {
-        mockPaths: { test: pathGetTest },
-        mockForwards: {
-          "test:5935aa57-d38d-4ac9-8df4-c534f0a9a72d": forwardGetTest.replace(
-            "45.136.22.81:1935",
-            "185.226.53.77:1935",
-          ),
-        },
-      }
-    : undefined,
 });
 const rtmpGrouping = new RtmpGrouping({
   useMockData,

@@ -42,10 +42,7 @@ export interface MonitorFrame {
   bandwidthKeys: string[];
 }
 
-// Track metadata source for grouping. Satisfied structurally by both
-// MediamtxCollector and SrtGrouping (which delegates to its collector).
 export interface TrackSource {
-  ensurePaths(paths: Iterable<string>): Promise<void>;
   getTracks(path: string): Track[] | undefined;
   getReaders?(path: string): number | undefined;
 }

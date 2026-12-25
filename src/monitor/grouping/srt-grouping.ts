@@ -1,5 +1,5 @@
 import type { StreamBandwidthLog } from "../bandwidth-log";
-import { MediamtxCollector, type PathInfoOptions, type SrtMetrics } from "../collectors/mediamtx-collector";
+import { MediamtxCollector, type MediamtxMockTick, type SrtMetrics } from "../collectors/mediamtx-collector";
 import type { StreamEventLog } from "../event-log";
 import type { LogicalStream } from "../types";
 
@@ -16,19 +16,16 @@ interface ActiveSrtStreamState {
 }
 
 interface SrtGroupingOptions {
-  metricsFetcher?: () => Promise<{ success: boolean; stdout: string; stderr: string; error?: string }>;
+  fetcher?: (url: string) => Promise<Response>;
+  controlBase?: string;
+  metricsBase?: string;
   now?: () => number;
   useMockData?: boolean;
-  mockOutputs?: Array<string | { stdout: string; elapsedMs?: number }>;
+  mockTicks?: MediamtxMockTick[];
   eventLog?: StreamEventLog;
   streamBandwidthLog?: StreamBandwidthLog;
-  pathInfo?: PathInfoOptions;
 }
 
-// SRT grouping over MediamtxCollector: detects stream start/end, builds logical
-// streams and records bandwidth. Owned by MonitorManager. Fetch/parse/health live
-// in the collector, which is also the single source of forward/publish correlation
-// maps and path track metadata.
 export class SrtGrouping {
   private lastSnapshot: SrtSnapshot = {
     success: true,
@@ -40,8 +37,6 @@ export class SrtGrouping {
   private readonly activeStreams = new Map<string, ActiveSrtStreamState>();
   private readonly lastKnownConnections = new Map<string, { target: string; peerIp: string | null }>();
 
-  // Mirrored from the collector each tick; consumed by StreamMonitor to correlate
-  // mediamtx outbound RTMP sockets (forwardMap) and publisher sockets (publishMap).
   private lastForwardMap = new Map<string, string>();
   private lastPublishMap = new Map<string, string>();
 
@@ -52,31 +47,20 @@ export class SrtGrouping {
 
   public constructor(options: SrtGroupingOptions = {}) {
     this.collector = new MediamtxCollector({
-      metricsFetcher: options.metricsFetcher,
+      fetcher: options.fetcher,
+      controlBase: options.controlBase,
+      metricsBase: options.metricsBase,
       now: options.now,
       useMockData: options.useMockData,
-      mockOutputs: options.mockOutputs,
-      pathInfo: options.pathInfo,
+      mockTicks: options.mockTicks,
     });
     this.now = options.now ?? Date.now;
     this.eventLog = options.eventLog;
     this.streamBandwidthLog = options.streamBandwidthLog;
   }
 
-  public parse(output: string) {
-    return this.collector.parse(output);
-  }
-
   public parseSrtlaPaths(output: string): Set<string> {
     return this.collector.parseSrtlaPaths(output);
-  }
-
-  public parseForwardDestinations(output: string) {
-    return this.collector.parseForwardDestinations(output);
-  }
-
-  public parseRtmpConnections(output: string) {
-    return this.collector.parseRtmpConnections(output);
   }
 
   public getForwardMap(): Map<string, string> {
@@ -104,9 +88,6 @@ export class SrtGrouping {
 
     this.lastForwardMap = result.forwardMap;
     this.lastPublishMap = result.publishMap;
-    // Tracks first: start detection below reads the mediamtx availableTime the
-    // fetch brings in, so a first-sighted stream already carries the real start.
-    await this.ensurePathTracks(result.metrics);
     this.syncActiveStreams(result.metrics);
     const streams = this.buildLogicalStreams(result.metrics);
     this.streamBandwidthLog?.recordStreams(streams, Math.floor(this.now() / 1000));
@@ -122,13 +103,6 @@ export class SrtGrouping {
 
   public getSnapshot(): SrtSnapshot {
     return this.lastSnapshot;
-  }
-
-  // Track metadata for the RTMP side: delegates to the collector, the single
-  // mediamtx source. Lets MonitorManager pass one SrtGrouping as RtmpGrouping's
-  // TrackSource.
-  public ensurePaths(paths: Iterable<string>): Promise<void> {
-    return this.collector.ensurePaths(paths);
   }
 
   public getTracks(path: string) {
@@ -147,10 +121,6 @@ export class SrtGrouping {
       if (!metric.stream_id) continue;
       currentStreamIds.add(metric.stream_id);
 
-      // Stream start is the mediamtx availableTime whenever the path fetch brought
-      // one in, and first-sight time only as a fallback (unfetched/failed path).
-      // mediamtx stays authoritative on later ticks too: a republish mints a fresh
-      // availableTime, which the collector refetches (see trackPublishConnections).
       const mtxStartedAt = this.collector.getStartedAt(metric.stream_id);
       const known = this.activeStreams.get(metric.stream_id);
       if (!known) {
@@ -220,18 +190,5 @@ export class SrtGrouping {
     }
 
     return [...streamMap.values()];
-  }
-
-  // Lazy-load mediamtx path details once per seen path. Triggered from collectOnce before
-  // new-stream detection so logical streams (which carry the path as their id) attach track
-  // info — and start detection already sees the mediamtx availableTime — without a per-tick
-  // re-fetch of /v3/paths/list.
-  private async ensurePathTracks(metrics: SrtMetrics[]): Promise<void> {
-    const paths = new Set<string>();
-    for (const metric of metrics) {
-      if (metric.stream_id) paths.add(metric.stream_id);
-    }
-    if (paths.size === 0) return;
-    await this.collector.ensurePaths(paths);
   }
 }

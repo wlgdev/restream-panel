@@ -1,12 +1,9 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 
-import { forwardGetTest, metrics1, pathGetTest, srtNull } from "../../mocks/srt";
+import { srtNullTick, vkDemoTicks } from "../../mocks/srt";
 import { test_vk } from "../../mocks/ss";
-
-// The ss fixture dials 185.226.53.77:1935 (VK); the verbatim snapshot forward peer is
-// 45.136.22.81 — remapped here so the forward map correlates with the ss side.
-const forwardGetVk = forwardGetTest.replace("45.136.22.81:1935", "185.226.53.77:1935");
 import { StreamBandwidthLog } from "../../src/monitor/bandwidth-log";
+import type { MediamtxMockTick } from "../../src/monitor/collectors/mediamtx-collector";
 import { StreamEventLog } from "../../src/monitor/event-log";
 import { RtmpGrouping } from "../../src/monitor/grouping/rtmp-grouping";
 import { SrtGrouping } from "../../src/monitor/grouping/srt-grouping";
@@ -32,17 +29,12 @@ describe("MonitorManager", () => {
     Date.now = realDateNow;
   });
 
-  const buildManager = (ssOutput: string, srtOutput: string): MonitorManager => {
+  const buildManager = (ssOutput: string, tick: MediamtxMockTick): MonitorManager => {
     const eventLog = new StreamEventLog();
     const streamBandwidthLog = new StreamBandwidthLog();
     const srtGrouping = new SrtGrouping({
       useMockData: true,
-      mockOutputs: [srtOutput],
-      // Forward id is the one mediamtx reports in /metrics; mockForwards is keyed "path:id".
-      pathInfo: {
-        mockPaths: { test: pathGetTest },
-        mockForwards: { "test:5935aa57-d38d-4ac9-8df4-c534f0a9a72d": forwardGetVk },
-      },
+      mockTicks: [tick],
       eventLog,
       streamBandwidthLog,
     });
@@ -59,7 +51,7 @@ describe("MonitorManager", () => {
   };
 
   test("tick returns a unified frame with server-merged streams", async () => {
-    const manager = buildManager(test_vk, metrics1);
+    const manager = buildManager(test_vk, vkDemoTicks[0]!);
     const snapshot = await manager.tick();
 
     expect(snapshot.errors).toEqual([]);
@@ -94,10 +86,10 @@ ESTAB             0                256                                 85.92.111
 `;
 
   test("routes unassigned connections to orphans, not streams", async () => {
-    const snapshot = await buildManager(loneOutboundSs, srtNull).tick();
+    const snapshot = await buildManager(loneOutboundSs, srtNullTick).tick();
 
     expect(snapshot.errors).toEqual([]);
-    expect(snapshot.streams).toEqual([]);
+    expect(snapshot.streams).toHaveLength(0);
     expect(snapshot.orphans).toHaveLength(1);
     expect(snapshot.orphans[0]?.target).toBe("VK");
   });
@@ -106,7 +98,9 @@ ESTAB             0                256                                 85.92.111
     const eventLog = new StreamEventLog();
     const streamBandwidthLog = new StreamBandwidthLog();
     const srtGrouping = new SrtGrouping({
-      metricsFetcher: async () => ({ success: false, stdout: "", stderr: "mediamtx down" }),
+      fetcher: async () => {
+        throw new Error("mediamtx down");
+      },
       eventLog,
       streamBandwidthLog,
     });

@@ -9,17 +9,17 @@
 mediamtx (RTMP/SRT), mediamtx раздаёт/форвардит наружу. Панель только наблюдает:
 
 - `ss -itnop` — TCP-сокеты RTMP (рейты, RTT, ретрансмиты, очереди);
-- `GET mediamtx /metrics` — SRT-соединения, forward_dests, rtmp_conns;
-- `GET mediamtx /v3/paths/get/{name}` — кодеки/треки активного пути + availableTime
-  (реальный старт стрима; ready/readyTime deprecated, online — про хуки/сорс);
-- `GET mediamtx /v3/paths/forward-dests/get?path=&id=` — remoteAddr активного форварда
-  (/metrics его больше не отдаёт даже при forwarding).
+- `GET mediamtx /v3/paths/list` — кодеки/треки (`tracks2`), `readerCount` (фоллбэк на
+  deprecated `readers`), `availableTime` (реальный старт стрима), `forwardDestCount`;
+- `GET mediamtx /v3/srt/conns/list` и `/v3/rtmp/conns/list` — SRT-метрики и RTMP-паблишеры;
+- `GET mediamtx /v3/paths/forward-dests/list?path=` — живые `remoteAddr` активных форвардов;
+- `GET mediamtx /metrics?type=srtla_groups` — только при активном SRT-паблишере для детекта SRTLA.
 
 ## Структура
 
 - `src/monitor/` — `monitor-manager.ts` (единый тик → `MonitorSnapshot` для SSE);
-  `collectors/` (`ss-collector.ts` — TCP, `mediamtx-collector.ts` — весь /metrics
-  - треки путей, `rtmp-target-resolver.ts`); `grouping/` (`rtmp-grouping.ts`,
+  `collectors/` (`ss-collector.ts` — TCP, `mediamtx-collector.ts` — `/v3/*` API
+  + опционально `srtla_groups` из `/metrics`, `rtmp-target-resolver.ts`); `grouping/` (`rtmp-grouping.ts`,
     `srt-grouping.ts` — группировка в логические стримы, `merge-streams.ts` —
     слияние rtmp+srt по id на сервере); `event-log.ts`, `bandwidth-log.ts`,
     `net-addr.ts`.

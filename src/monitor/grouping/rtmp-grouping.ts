@@ -129,7 +129,6 @@ export class RtmpGrouping {
 
     const data = result.metrics;
     this.assignStreams(data);
-    await this.ensurePathTracks(data);
     const visibleData = this.filterVisibleMetrics(data);
     const streams = this.buildLogicalStreams(visibleData);
     this.streamBandwidthLog?.recordStreams(streams, Math.floor(this.now() / 1000));
@@ -516,23 +515,9 @@ export class RtmpGrouping {
       }
     }
 
-    // Filter out streams that haven't formally started (scanner noise)
     return [...streamMap.values()].filter((stream) => {
       const state = this.activeStreams.get(stream.id);
       return state?.loggedStart !== false;
     });
-  }
-
-  // Lazy-load mediamtx path tracks once per seen path. Triggered from collectOnce after
-  // stream assignment so logical streams (path-backed by mediamtx) can surface track info
-  // without a per-tick re-fetch of /v3/paths/list.
-  private async ensurePathTracks(metrics: StreamMetrics[]): Promise<void> {
-    if (!this.tracks) return;
-    const paths = new Set<string>();
-    for (const metric of metrics) {
-      if (metric.stream_id) paths.add(metric.stream_id);
-    }
-    if (paths.size === 0) return;
-    await this.tracks.ensurePaths(paths);
   }
 }
